@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#202b49">
+    <meta name="description" content="A local incident log that keeps operational updates in a clear timeline.">
+    <link rel="stylesheet" href="styles.css">
+    <title>BugTrail — incident timeline</title>
+  </head>
+  <body>
+    <header><a href="#main" class="brand">BugTrail<span> / </span>Incident log</a><span class="local-note">Local-only data</span></header>
+    <main id="main">
+      <section class="intro"><p class="eyebrow">Keep the response clear</p><h1>Every incident leaves a trail.</h1><p>Capture what happened, what changed, and when the service recovered. Your incident notes stay in this browser.</p></section>
+      <div class="workspace">
+        <aside class="panel sidebar" aria-label="Incident list">
+          <div class="sidebar-heading"><div><h2>Incidents</h2><p id="incident-count">0 recorded</p></div><button id="new-incident" type="button" class="primary small">New</button></div>
+          <label class="visually-hidden" for="incident-search">Search incidents</label><input id="incident-search" type="search" placeholder="Search incidents…">
+          <label class="visually-hidden" for="incident-filter">Filter incidents by status</label><select id="incident-filter"><option value="all">All statuses</option><option value="investigating">Investigating</option><option value="mitigating">Mitigating</option><option value="resolved">Resolved</option></select>
+          <ul id="incident-list" class="incident-list"></ul>
+          <div id="list-empty" class="empty">No incidents yet.</div>
+        </aside>
+        <section class="panel detail" aria-live="polite">
+          <div id="welcome" class="welcome"><span aria-hidden="true">◷</span><h2>Build a clear timeline</h2><p>Create an incident, then record concise observations and actions as the response unfolds.</p><button id="welcome-new" type="button" class="primary">Start an incident</button></div>
+          <article id="incident-detail" hidden>
+            <div class="detail-top"><div><p class="eyebrow" id="incident-meta"></p><h2 id="detail-title"></h2></div><label class="status-label" for="detail-status">Status<select id="detail-status"><option value="investigating">Investigating</option><option value="mitigating">Mitigating</option><option value="resolved">Resolved</option></select></label></div>
+            <p id="detail-summary" class="summary-text"></p>
+            <div class="section-head"><h3>Timeline</h3><span id="event-count">0 updates</span></div>
+            <ol id="timeline" class="timeline"></ol>
+            <section class="update-form-wrap" aria-labelledby="update-heading"><h3 id="update-heading">Add an update</h3><form id="update-form"><label for="update-note">What happened?</label><textarea id="update-note" rows="3" maxlength="1200" required placeholder="State the observation, action, or decision clearly."></textarea><div class="update-controls"><label for="update-type">Update type<select id="update-type"><option value="observation">Observation</option><option value="action">Action</option><option value="decision">Decision</option></select></label><button class="primary" type="submit">Add update</button></div></form></section>
+            <div class="export-row"><button id="export-incident" type="button" class="quiet">Export this incident</button><button id="delete-incident" type="button" class="danger">Delete incident</button></div>
+          </article>
+        </section>
+      </div>
+      <footer><span>Designed for a useful record, not a root-cause guess.</span><button id="export-all" class="quiet" type="button">Export all data</button></footer>
+    </main>
+    <dialog id="new-dialog" aria-labelledby="new-title"><form id="new-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">Start a response record</p><h2 id="new-title">New incident</h2></div><button id="dialog-close" class="close" type="button" aria-label="Close">×</button></div><label for="new-title-input">Incident title <span aria-hidden="true">*</span></label><input id="new-title-input" maxlength="100" required placeholder="e.g. Checkout latency elevated"><label for="new-service">Service or area</label><input id="new-service" maxlength="80" placeholder="e.g. Payments API"><label for="new-severity">Severity</label><select id="new-severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select><label for="new-summary">Short summary</label><textarea id="new-summary" maxlength="500" rows="3" placeholder="What is currently known?"></textarea><button class="primary" type="submit">Create incident</button></form></dialog>
+    <script src="app.js" defer></script>
+  </body>
+</html>
