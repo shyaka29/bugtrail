@@ -32,9 +32,10 @@
           </article>
         </section>
       </div>
-      <footer><span>Designed for a useful record, not a root-cause guess.</span><button id="export-all" class="quiet" type="button">Export all data</button></footer>
+      <footer><span>Designed for a useful record, not a root-cause guess.</span><div><button id="export-all" class="quiet" type="button">Export all data</button><label class="quiet import-label" for="import-file">Import backup</label><input id="import-file" class="visually-hidden" type="file" accept="application/json,.json"></div></footer>
+      <p id="import-status" class="visually-hidden" role="status" aria-live="polite"></p>
     </main>
     <dialog id="new-dialog" aria-labelledby="new-title"><form id="new-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">Start a response record</p><h2 id="new-title">New incident</h2></div><button id="dialog-close" class="close" type="button" aria-label="Close">×</button></div><label for="new-title-input">Incident title <span aria-hidden="true">*</span></label><input id="new-title-input" maxlength="100" required placeholder="e.g. Checkout latency elevated"><label for="new-service">Service or area</label><input id="new-service" maxlength="80" placeholder="e.g. Payments API"><label for="new-severity">Severity</label><select id="new-severity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select><label for="new-summary">Short summary</label><textarea id="new-summary" maxlength="500" rows="3" placeholder="What is currently known?"></textarea><button class="primary" type="submit">Create incident</button></form></dialog>
-    <script src="app.js" defer></script>
+    <script src="model.js" defer></script><script src="app.js" defer></script>
   </body>
 </html>

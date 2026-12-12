@@ -4,27 +4,17 @@
   const dialog = document.querySelector("#new-dialog");
   const list = document.querySelector("#incident-list");
   const detail = document.querySelector("#incident-detail");
+  const { parseBackup, sanitizeStored, mergeBackup } = window.BugTrailModel;
   let data = loadData();
   let selectedId = data.incidents[0]?.id || null;
 
   function loadData() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      const incidents = Array.isArray(parsed.incidents) ? parsed.incidents.filter(validIncident) : [];
-      const events = Array.isArray(parsed.events) ? parsed.events.filter(validEvent) : [];
-      return { version: 1, incidents, events };
+      return sanitizeStored(parsed);
     } catch {
       return { version: 1, incidents: [], events: [] };
     }
-  }
-  function validIncident(item) {
-    return item && typeof item.id === "string" && typeof item.title === "string" &&
-      ["investigating", "mitigating", "resolved"].includes(item.status) && typeof item.startedAt === "string";
-  }
-  function validEvent(item) {
-    return item && typeof item.id === "string" && typeof item.incidentId === "string" &&
-      typeof item.note === "string" && typeof item.createdAt === "string" &&
-      ["observation", "action", "decision", "status"].includes(item.type);
   }
   function persist(next = data) {
     try {
@@ -55,7 +45,7 @@
     link.href = url;
     link.download = filename;
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function renderList() {
     list.replaceChildren();
@@ -195,5 +185,29 @@
     download(`bugtrail-${incident.id}.json`, JSON.stringify({ version: 1, incident, events }, null, 2));
   });
   document.querySelector("#export-all").addEventListener("click", () => download("bugtrail-backup.json", JSON.stringify(data, null, 2)));
+  document.querySelector("#import-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const backup = parseBackup(JSON.parse(await file.text()));
+      const next = mergeBackup(data, backup);
+      const importedCount = next.incidents.length - data.incidents.length;
+      if (persist(next)) {
+        selectedId = next.incidents.find((item) => item.id === selectedId)?.id || next.incidents[0]?.id || null;
+        render();
+        document.querySelector("#import-status").textContent = `Imported ${importedCount} new incident(s). Existing records were kept.`;
+      }
+    } catch (error) {
+      document.querySelector("#import-status").textContent = error instanceof SyntaxError ? "That file is not valid JSON." : error.message;
+    } finally {
+      event.target.value = "";
+    }
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    data = loadData();
+    if (!data.incidents.some((item) => item.id === selectedId)) selectedId = data.incidents[0]?.id || null;
+    render();
+  });
   render();
 })();
